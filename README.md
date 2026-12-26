@@ -11,7 +11,7 @@ This repository contains eight application wrappers with 19 build profiles. The 
 
 ## Build and verify
 
-Start with sibling checkouts named `plugin-agent` and `plugin-agent-catalog`. Run these commands from the catalog root. Use a trusted core revision such as [3f490e1](https://github.com/TerraSurya/plugin-agent/commit/3f490e129fa2815e779c33e47e53b7466f3faeb6) for the CLI and validators together. The v0.5.0 binary predates external validator selection.
+Start with sibling checkouts named `plugin-agent` and `plugin-agent-catalog`. Run these commands from the catalog root. Use a trusted core revision such as [2faf592](https://github.com/TerraSurya/plugin-agent/commit/2faf592ca6110263b069e1de532ca02f926b2765) for the CLI and validators together. The v0.5.0 binary predates external validator selection.
 
 ```sh
 export PA_BUILDERS_ROOT="$(cd ../plugin-agent && pwd -P)"
@@ -24,6 +24,25 @@ pa build-all --output-root dist/plugins
 ```
 
 The tests check contracts, all 19 strict profiles, launcher boundaries and the generated Codex marketplace. The optional OpenPLC round trip uses a locally compiled server selected with `OPENPLC_FACTORYIO_SOURCE`. Keep it outside the catalog. The [setup guide](plugins/openplc-factoryio/files/README.md) explains the source and runtime restrictions. No server source, credentials or compiled runtime are shipped.
+
+## Native projects
+
+Two optional Antigravity projects own their runtimes, tests, licenses and installation instructions. Use their linked READMEs to install them. The catalog only indexes these sources. `pa build-all` continues to produce the 19 wrapper profiles.
+
+| Project at the tested revision | Optional checkout below the catalog root | Manifest directory | MCP keys |
+| --- | --- | --- | --- |
+| [Zotero Cite](https://github.com/TerraSurya/zotero-cite/tree/49ae8a4c43763b85db37a2c0c79452c43f3c82b7) | `platforms/antigravity/zotero-cite` | `.` | `core`, `zotero` |
+| [Orchestra Platform](https://github.com/TerraSurya/orchestra-platform/tree/d8128ce57b69df6e647a25c1db768642303c4513) | `platforms/antigravity/orchestra-platform` | `plugin/` | `mcp` |
+
+For a combined inventory, check out the linked revisions at the ignored paths above in a fresh catalog clone. Use the CLI and `PA_BUILDERS_ROOT` from the build instructions. Run the following from that clone.
+
+```sh
+inventory="$(mktemp)"
+pa --json catalog --verify --builders-root "$PA_BUILDERS_ROOT" > "$inventory"
+python3 tests/check_native.py "$inventory"
+```
+
+The combined inventory has ten applications. Keep native environments and generated installs separate. For Orchestra, render the template from its permanent checkout. Update both the links and CI revisions when advancing a native dependency.
 
 ## Upgrade and rollback
 

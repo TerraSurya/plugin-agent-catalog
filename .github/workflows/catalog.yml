@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: TerraSurya/plugin-agent
-          ref: 3f490e129fa2815e779c33e47e53b7466f3faeb6
+          ref: 2faf592ca6110263b069e1de532ca02f926b2765
           path: core
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -38,3 +38,21 @@ jobs:
           pa catalog --verify --builders-root "$PA_BUILDERS_ROOT"
           python3 -m unittest discover -s tests -v
           python3 -m unittest discover -s platforms/codex/tests -v
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TerraSurya/zotero-cite
+          ref: 49ae8a4c43763b85db37a2c0c79452c43f3c82b7
+          path: catalog/platforms/antigravity/zotero-cite
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TerraSurya/orchestra-platform
+          ref: d8128ce57b69df6e647a25c1db768642303c4513
+          path: catalog/platforms/antigravity/orchestra-platform
+          persist-credentials: false
+      - name: Verify native discovery alongside all wrappers
+        working-directory: catalog
+        run: |
+          export PATH="$GITHUB_WORKSPACE/core/target/debug:$PATH"
+          pa --json catalog --verify --builders-root "$GITHUB_WORKSPACE/core" > "$RUNNER_TEMP/catalog.json"
+          python3 tests/check_native.py "$RUNNER_TEMP/catalog.json"

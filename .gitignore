@@ -24,3 +24,5 @@ token.json
 
 # External OpenPLC runtime must stay outside the source catalog.
 **/mcp-server/
+/platforms/antigravity/zotero-cite/
+/platforms/antigravity/orchestra-platform/

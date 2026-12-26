@@ -42,7 +42,8 @@ class ApplicationTests(unittest.TestCase):
         expected["github"] = local - {"claude-code"}
         expected["openplc-factoryio"] = local
         self.assertTrue(pa("validate-contract", "--all")["ok"])
-        self.assertEqual({p["name"]: set(p["targets"]) for p in pa("catalog")["plugins"]}, expected)
+        wrappers = [p for p in pa("catalog")["plugins"] if not p.get("nativePath")]
+        self.assertEqual({p["name"]: set(p["targets"]) for p in wrappers}, expected)
         packages = pa("build-all", "--output-root", self.root / "all")["packages"]
         self.assertCountEqual([(p["plugin"], p["target"]) for p in packages],
                               [(name, t) for name, targets in expected.items() for t in targets])
