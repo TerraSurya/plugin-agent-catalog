@@ -11,7 +11,7 @@ This repository contains eight application wrappers with 19 build profiles. The 
 
 ## Build and verify
 
-Start with sibling checkouts named `plugin-agent` and `plugin-agent-catalog`. Run these commands from the catalog root. Use a trusted core revision such as [2faf592](https://github.com/TerraSurya/plugin-agent/commit/2faf592ca6110263b069e1de532ca02f926b2765) for the CLI and validators together. The v0.5.0 binary predates external validator selection.
+Start with sibling checkouts named `plugin-agent` and `plugin-agent-catalog`. Run these commands from the catalog root. Use a trusted core revision such as [7e16721](https://github.com/TerraSurya/plugin-agent/commit/7e167211ac8e151ac892d562e3dacb4f94964280) for the CLI and validators together. The v0.5.0 binary predates external validator selection.
 
 ```sh
 export PA_BUILDERS_ROOT="$(cd ../plugin-agent && pwd -P)"
@@ -24,6 +24,12 @@ pa build-all --output-root dist/plugins
 ```
 
 The tests check contracts, all 19 strict profiles, launcher boundaries and the generated Codex marketplace. The optional OpenPLC round trip uses a locally compiled server selected with `OPENPLC_FACTORYIO_SOURCE`. Keep it outside the catalog. The [setup guide](plugins/openplc-factoryio/files/README.md) explains the source and runtime restrictions. No server source, credentials or compiled runtime are shipped.
+
+## Snapshot artifacts
+
+Each successful check produces `catalog-assets` for the checked-out commit. The snapshot name is `plugin-agent-catalog-<full-commit>.tar.gz`. Each wrapper retains its own `plugin-source.json` version in `inventory.json`. Verify `COMMIT_SHA` against the build revision and run `sha256sum --check --strict SHA256SUMS` before extracting. PR builds use the test merge commit. The extracted `plugins/<target>/` directories contain generated packages, including the hidden Codex marketplace. The archive also contains both licenses.
+
+To reproduce a snapshot from a clean checkout, use the pinned core CLI from CI and run `bash tools/package.sh /path/to/new-output` from this root. The script requires GNU tar and a new destination. Keep local customizations, credentials and runtimes outside the source tree. The optional native checkouts, core authoring plugin and OpenPLC server stay outside the snapshot. CI creates temporary artifacts only. Publication needs separate approval.
 
 ## Native projects
 

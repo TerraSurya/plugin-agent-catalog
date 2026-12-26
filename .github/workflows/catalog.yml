@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: TerraSurya/plugin-agent
-          ref: 2faf592ca6110263b069e1de532ca02f926b2765
+          ref: 7e167211ac8e151ac892d562e3dacb4f94964280
           path: core
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -56,3 +56,17 @@ jobs:
           export PATH="$GITHUB_WORKSPACE/core/target/debug:$PATH"
           pa --json catalog --verify --builders-root "$GITHUB_WORKSPACE/core" > "$RUNNER_TEMP/catalog.json"
           python3 tests/check_native.py "$RUNNER_TEMP/catalog.json"
+
+      - name: Package only the wrapper snapshot and compare repeat builds
+        working-directory: catalog
+        run: |
+          export PATH="$GITHUB_WORKSPACE/core/target/debug:$PATH"
+          bash tools/package.sh "$RUNNER_TEMP/catalog-assets"
+          bash tools/package.sh "$RUNNER_TEMP/repeat"
+          cmp "$RUNNER_TEMP/catalog-assets/SHA256SUMS" "$RUNNER_TEMP/repeat/SHA256SUMS"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-assets
+          path: ${{ runner.temp }}/catalog-assets
+          if-no-files-found: error
+          retention-days: 14
