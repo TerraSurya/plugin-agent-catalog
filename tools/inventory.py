@@ -25,6 +25,14 @@ def inventory(root, report):
     if not report["ok"] or not expected or actual != expected or len(packages) != len(expected):
         raise ValueError("Generated package list differs from wrapper manifests")
     output = root / "plugins"
+    if {p.name for p in output.iterdir()} != {target for _, target in expected}:
+        raise ValueError("Unexpected or missing target directory")
+    for profile in output.iterdir():
+        names = {n for n, t in expected if t == profile.name}
+        if profile.name == "codex-local":
+            names.add(".agents")
+        if {p.name for p in profile.iterdir()} != names:
+            raise ValueError(f"Unexpected or missing entry in {profile.name}")
     for item in output.rglob("*"):
         if item.is_symlink() or item.name in {"mcp-server", ".git", ".venv", ".env", "node_modules"}:
             raise ValueError(f"External runtime or unsafe file in {item}")

@@ -8,16 +8,20 @@ if [[ $# != 1 || -z "$1" ]]; then
 fi
 commit=$(git rev-parse HEAD)
 test "$commit" = "${GITHUB_SHA:-$commit}"
-git diff --quiet HEAD -- plugins LICENSE-APACHE LICENSE-MIT
-test -z "$(git ls-files --others --exclude-standard -- plugins)"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 folder="plugin-agent-catalog-$commit"
 root="$work/$folder"
-mkdir "$root"
-cp LICENSE-APACHE LICENSE-MIT "$root/"
-pa --json build-all --output-root "$root/plugins" > "$work/build.json"
-python3 tools/inventory.py "$root" "$work/build.json"
+mkdir "$root" "$work/source"
+# Build from tracked wrapper sources only, even with optional checkouts or ignored local files.
+git archive --format=tar "$commit" -- LICENSE-APACHE LICENSE-MIT plugins tools/inventory.py |
+  tar -xf - -C "$work/source"
+(
+  cd "$work/source"
+  cp LICENSE-APACHE LICENSE-MIT "$root/"
+  pa --json build-all --output-root "$root/plugins" > "$work/build.json"
+  python3 tools/inventory.py "$root" "$work/build.json"
+)
 mkdir -- "$1"
 tar --sort=name --mtime="@$(git show -s --format=%ct HEAD)" --owner=0 --group=0 --numeric-owner \
     --mode='u+rwX,go+rX,go-w' -cf - -C "$work" "$folder" | gzip -n > "$1/$folder.tar.gz"
